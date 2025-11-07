@@ -1,0 +1,66 @@
+<div class="container my-5">
+  <h1 class="text-center mb-4">Productos en tiempo real</h1>
+
+  <div class="mb-4">
+    <form id="addProductForm" class="d-flex gap-2">
+      <input type="text" name="title" class="form-control" placeholder="Nombre del producto" required>
+      <input type="number" name="price" class="form-control" placeholder="Precio" required>
+      <button class="btn btn-success">Agregar</button>
+    </form>
+  </div>
+
+  <ul id="productList" class="list-group"></ul>
+
+  <div class="mt-4">
+    <form id="deleteProductForm" class="d-flex gap-2">
+      <input type="number" name="id" class="form-control" placeholder="ID a eliminar" required>
+      <button class="btn btn-danger">Eliminar</button>
+    </form>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  
+  const socket = io();
+
+  const productList = document.getElementById("productList");
+  const addForm = document.getElementById("addProductForm");
+  const deleteForm = document.getElementById("deleteProductForm");
+
+
+  //actualizacion producto
+  socket.on("updateProducts", (products) => {
+    productList.innerHTML = "";
+    products.forEach((p) => {
+      productList.innerHTML += `
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span><b>${p.id}</b> - ${p.title}</span>
+          <span>$${p.price}</span>
+        </li>
+      `;
+    });
+  });
+
+
+  //creacion producto (http/socket emit interno)
+  addForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(addForm));
+    await fetch("/api/products", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    addForm.reset();
+  });
+
+
+  //eliminacion producto (http/socket emit interno)
+  deleteForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = deleteForm.id.value;
+    await fetch(`/api/products/${id}`, { method: "DELETE" });
+    deleteForm.reset();
+  });
+</script>
