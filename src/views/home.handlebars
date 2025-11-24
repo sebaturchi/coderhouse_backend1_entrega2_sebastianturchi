@@ -1,0 +1,51 @@
+<h1 class="mb-4">Productos</h1>
+
+<div class="row row-cols-1 row-cols-md-3 g-3">
+  {{#each products}}
+    <div class="col">
+      <div class="card h-100">
+        {{#if this.thumbnail}}
+          <img src="{{this.thumbnail}}" class="card-img-top" alt="{{this.title}}">
+        {{/if}}
+        <div class="card-body d-flex flex-column">
+          <h5 class="card-title">{{this.title}}</h5>
+          <p class="card-text">{{this.description}}</p>
+          <p class="card-text"><strong>$ {{this.price}}</strong></p>
+          <div class="mt-auto d-flex gap-2">
+            <a href="/products/{{this._id}}" class="btn btn-outline-primary">Ver</a>
+            <button class="btn btn-primary btn-add-to-cart" data-id="{{this._id}}">Agregar al carrito</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  {{/each}}
+</div>
+
+<nav class="mt-4">
+  <ul class="pagination">
+    {{#if pagination.hasPrevPage}}
+      <li class="page-item"><a class="page-link" href="{{pagination.prevLink}}">Anterior</a></li>
+    {{/if}}
+    <li class="page-item disabled"><span class="page-link">Pagina {{pagination.page}} de {{pagination.totalPages}}</span></li>
+    {{#if pagination.hasNextPage}}
+      <li class="page-item"><a class="page-link" href="{{pagination.nextLink}}">Siguiente</a></li>
+    {{/if}}
+  </ul>
+</nav>
+
+<script>
+  // "Agregar al carrito" que usa la API y localStorage cartId
+  document.querySelectorAll(".btn-add-to-cart").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const pid = btn.dataset.id;
+      const cartId = await ensureCartId();
+      await fetch(`/api/carts/${cartId}/product/${pid}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ quantity: 1 })
+      });
+      btn.textContent = "Agregado";
+      setTimeout(() => btn.textContent = "Agregar al carrito", 1000);
+    });
+  });
+</script>

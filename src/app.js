@@ -1,35 +1,38 @@
 import express from "express";
-import http from "http";
-import { engine } from "express-handlebars";
-import { Server } from "socket.io";
+import productsRouter from "./routes/products.router.js";
+import cartsRouter from "./routes/carts.router.js";
 import viewsRouter from "./routes/views.router.js";
-import { products } from "./data/products.js";
+import connectMongoDB from "./config/db.js";
+import dotenv from "dotenv";
+import exphbs from "express-handlebars";
+
+dotenv.config();
 
 const app = express();
-const server = http.createServer(app);
-const io = new Server(server);
-
-//middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static("public"));
 
-//handlebars
-app.engine("handlebars", engine());
+connectMongoDB();
+
+// helper handlebars
+const hbs = exphbs.create({
+  helpers: {
+    multiply: (a, b) => a * b,
+  },
+});
+
+app.engine("handlebars", hbs.engine);
 app.set("view engine", "handlebars");
 app.set("views", "./src/views");
 
-//socket
-io.on("connection", (socket) => {
-  console.log("Cliente conectado:", socket.id);
-  socket.emit("updateProducts", products);
-});
+
+app.use(express.static("public"));
 
 
-app.set("io", io);
-
-
+app.use("/api/products", productsRouter);
+app.use("/api/carts", cartsRouter);
 app.use("/", viewsRouter);
 
-
-server.listen(8080, () => console.log("servidor iniciado enpuerto 8080"));
+app.listen(8080, () => {
+  console.log("servidor iniciado en http://localhost:8080");
+});

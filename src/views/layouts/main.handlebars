@@ -1,13 +1,46 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WebSocket</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mi tienda</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
 </head>
 <body>
-  {{{body}}}
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+  <nav class="navbar navbar-expand-lg navbar-light bg-light mb-4">
+    <div class="container">
+      <a class="navbar-brand" href="/">Tienda</a>
+      <div>
+        <a class="btn btn-outline-primary me-2" href="/">Productos</a>
+        <button class="btn btn-outline-success" id="openCartBtn">Ver carrito</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    {{{body}}}
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    // create/get cartId
+    async function ensureCartId() {
+      let cartId = localStorage.getItem("cartId");
+      if (!cartId) {
+        const resp = await fetch('/api/carts', { method: 'POST' });
+        const data = await resp.json();
+        cartId = data.payload._id;
+        localStorage.setItem("cartId", cartId);
+      }
+      return cartId;
+    }
+      // abrir carrito
+    document.getElementById("openCartBtn")?.addEventListener("click", async () => {
+      const cartId = await ensureCartId();
+      window.location.href = `/carts/${cartId}`;
+    });
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
 </body>
 </html>

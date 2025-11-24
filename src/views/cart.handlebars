@@ -1,0 +1,78 @@
+<h1>Carrito</h1>
+
+{{#if cart.products.length}}
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Producto</th>
+        <th>Precio</th>
+        <th>Cantidad</th>
+        <th>Subtotal</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each cart.products}}
+        <tr data-pid="{{this.product._id}}">
+          <td>{{this.product.title}}</td>
+          <td>$ {{this.product.price}}</td>
+          <td>
+            <input type="number" class="form-control input-qty" value="{{this.quantity}}" min="1" style="width:80px;">
+          </td>
+          <td>$ {{multiply this.quantity this.product.price}}</td>
+          <td>
+            <button class="btn btn-danger btn-remove">Eliminar</button>
+          </td>
+        </tr>
+      {{/each}}
+    </tbody>
+  </table>
+
+  <div class="d-flex gap-2">
+    <button id="clearCart" class="btn btn-outline-danger">Vaciar carrito</button>
+    <a href="/" class="btn btn-secondary">Seguir comprando</a>
+  </div>
+{{else}}
+  <p>El carrito esta vacio.</p>
+  <a href="/" class="btn btn-primary">Ir a productos</a>
+{{/if}}
+
+<script>
+  // helper multiply: el valor mostrado se calcula en cliente cuando haga falta
+  document.querySelectorAll(".btn-remove").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const row = btn.closest("tr");
+      const pid = row.dataset.pid;
+      const cartId = localStorage.getItem("cartId");
+      if (!cartId) return alert("No hay carrito creado");
+
+      await fetch(`/api/carts/${cartId}/products/${pid}`, { method: "DELETE" });
+      window.location.reload();
+    });
+  });
+
+  document.querySelectorAll(".input-qty").forEach(input => {
+    input.addEventListener("change", async () => {
+      const row = input.closest("tr");
+      const pid = row.dataset.pid;
+      const cartId = localStorage.getItem("cartId");
+      const quantity = parseInt(input.value);
+      if (!cartId) return alert("No hay carrito creado");
+      if (quantity <= 0) return alert("Cantidad invalida");
+
+      await fetch(`/api/carts/${cartId}/products/${pid}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ quantity })
+      });
+      window.location.reload();
+    });
+  });
+
+  document.getElementById("clearCart")?.addEventListener("click", async () => {
+    const cartId = localStorage.getItem("cartId");
+    if (!cartId) return alert("No hay carrito creado");
+    await fetch(`/api/carts/${cartId}`, { method: "DELETE" });
+    window.location.reload();
+  });
+</script>
